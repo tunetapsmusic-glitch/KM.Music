@@ -1,0 +1,118 @@
+name: KM Music - Renomear e Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar ImageMagick e fontes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick fonts-dejavu-core
+
+      - name: Renomear app para KM Music (textos)
+        run: |
+          set -e
+          # strings.xml de todas as linguas: app_name e textos visiveis
+          # (ignora linhas com links ou MuwMx para nao partir URLs)
+          find . -type f -name '*.xml' -path '*/res/values*' | while read -r f; do
+            sed -i -E 's#(<string name="app_name"[^>]*>)[^<]*(</string>)#\1KM Music\2#' "$f"
+            sed -i -E '/https?:\/\/|MuwMx/!{s/YumaPlayer/KM Music/g;s/Yuma/KM Music/g}' "$f"
+          done
+
+          # README: nome, remover donativos do autor original, nota de atribuicao
+          if [ -f README.md ]; then
+            sed -i -E '/DT3ckdbNuiQMR1mrCpBXCMrhLB19GckVv3YfxsLLiF8z|muwmix\.coffee@gmail\.com/d' README.md
+            sed -i -E '/https?:\/\/|MuwMx/!{s/YumaPlayer \(Yuma\)/KM Music/g;s/YumaPlayer/KM Music/g;s/Yuma/KM Music/g}' README.md
+            { printf '> KM Music e um fork de [YumaPlayer](https://github.com/MuwMx/YumaPlayer) de MuwMx, licenciado sob GPL-3.0.\n\n'; cat README.md; } > README.tmp
+            mv README.tmp README.md
+          fi
+
+      - name: Criar logo KM (icone adaptativo + logo do README)
+        run: |
+          set -e
+          RES=app/src/main/res
+          MANIFEST=app/src/main/AndroidManifest.xml
+
+          echo "--- Icones declarados no manifest ---"
+          grep -n 'android:icon\|android:roundIcon' "$MANIFEST" || true
+
+          ICON=$(grep -oP 'android:icon="@mipmap/\K[^"]+' "$MANIFEST" | head -1 || true)
+          ROUND=$(grep -oP 'android:roundIcon="@mipmap/\K[^"]+' "$MANIFEST" | head -1 || true)
+          ICON=${ICON:-ic_launcher}
+          ROUND=${ROUND:-ic_launcher_round}
+
+          # apagar icones antigos (todas as pastas mipmap, todas as variantes)
+          find app/src -type f -path '*/res/mipmap*' \( -name "${ICON}.*" -o -name "${ROUND}.*" \) -delete
+
+          # cor de fundo
+          mkdir -p $RES/values
+          cat > $RES/values/km_colors.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="km_icon_bg">#111111</color>
+          </resources>
+          EOF
+
+          # foreground "KM" (432x432, texto dentro da zona segura)
+          mkdir -p $RES/drawable-nodpi
+          convert -size 432x432 xc:none \
+            -font /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf \
+            -pointsize 150 -fill white -gravity center -annotate +0+0 "KM" \
+            $RES/drawable-nodpi/km_ic_foreground.png
+
+          # icones adaptativos (minSdk 26)
+          mkdir -p $RES/mipmap-anydpi-v26
+          for NAME in "$ICON" "$ROUND"; do
+          cat > $RES/mipmap-anydpi-v26/${NAME}.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/km_icon_bg"/>
+              <foreground android:drawable="@drawable/km_ic_foreground"/>
+              <monochrome android:drawable="@drawable/km_ic_foreground"/>
+          </adaptive-icon>
+          EOF
+          done
+
+          # logo do README (mesmo nome do ficheiro original)
+          mkdir -p assets
+          convert -size 512x512 xc:'#111111' \
+            -font /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf \
+            -pointsize 240 -fill white -gravity center -annotate +0+0 "KM" \
+            assets/yuma_logo.png
+
+      - name: Mostrar referencias ao autor original (informativo)
+        run: |
+          grep -rn "MuwMx" --include=*.kt --include=*.kts --include=*.xml . | head -30 || true
+
+      - name: Gravar alteracoes no fork
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Renomear app para KM Music e novo logo KM"
+          git push
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KM-Music-debug
+          path: app/build/outputs/apk/debug/*.apk
