@@ -10,29 +10,41 @@ jobs:
   rename-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Instalar ImageMagick e fontes
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick fonts-dejavu-core
 
-      - name: Renomear app para KM Music (textos)
+      - name: Reparar ficheiros alterados por engano (repor do original)
         run: |
           set -e
-          # strings.xml de todas as linguas: app_name e textos visiveis
-          # (ignora linhas com links ou MuwMx para nao partir URLs)
-          find . -type f -name '*.xml' -path '*/res/values*' | while read -r f; do
+          git remote add upstream https://github.com/MuwMx/YumaPlayer.git || true
+          git fetch --depth=1 upstream main
+          for f in $(git ls-tree -r --name-only upstream/main | grep -E '/res/values[^/]*/[^/]+\.xml$'); do
+            git checkout upstream/main -- "$f" || true
+          done
+          git checkout upstream/main -- README.md || true
+
+      - name: Renomear app para KM Music (so textos visiveis)
+        run: |
+          set -e
+          # 1) app_name em todos os strings.xml
+          find . -type f -name 'strings.xml' -path '*/res/values*' | while read -r f; do
             sed -i -E 's#(<string name="app_name"[^>]*>)[^<]*(</string>)#\1KM Music\2#' "$f"
-            sed -i -E '/https?:\/\/|MuwMx/!{s/YumaPlayer/KM Music/g;s/Yuma/KM Music/g}' "$f"
+            # 2) apenas texto entre tags (nunca atributos), ignorando links e MuwMx
+            perl -CSD -i -pe 's{>([^<]*)<}{ my $t=$1; $t =~ s/Yuma(Player)?/KM Music/g unless $t =~ m#https?://|MuwMx#; ">$t<" }ge' "$f"
           done
 
-          # README: nome, remover donativos do autor original, nota de atribuicao
+          # README: nome, remover donativos do autor original, atribuicao (uma so vez)
           if [ -f README.md ]; then
             sed -i -E '/DT3ckdbNuiQMR1mrCpBXCMrhLB19GckVv3YfxsLLiF8z|muwmix\.coffee@gmail\.com/d' README.md
             sed -i -E '/https?:\/\/|MuwMx/!{s/YumaPlayer \(Yuma\)/KM Music/g;s/YumaPlayer/KM Music/g;s/Yuma/KM Music/g}' README.md
-            { printf '> KM Music e um fork de [YumaPlayer](https://github.com/MuwMx/YumaPlayer) de MuwMx, licenciado sob GPL-3.0.\n\n'; cat README.md; } > README.tmp
-            mv README.tmp README.md
+            if ! grep -q 'fork de \[YumaPlayer\]' README.md; then
+              { printf '> KM Music e um fork de [YumaPlayer](https://github.com/MuwMx/YumaPlayer) de MuwMx, licenciado sob GPL-3.0.\n\n'; cat README.md; } > README.tmp
+              mv README.tmp README.md
+            fi
           fi
 
       - name: Criar logo KM (icone adaptativo + logo do README)
@@ -49,10 +61,8 @@ jobs:
           ICON=${ICON:-ic_launcher}
           ROUND=${ROUND:-ic_launcher_round}
 
-          # apagar icones antigos (todas as pastas mipmap, todas as variantes)
           find app/src -type f -path '*/res/mipmap*' \( -name "${ICON}.*" -o -name "${ROUND}.*" \) -delete
 
-          # cor de fundo
           mkdir -p $RES/values
           cat > $RES/values/km_colors.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
@@ -61,14 +71,12 @@ jobs:
           </resources>
           EOF
 
-          # foreground "KM" (432x432, texto dentro da zona segura)
           mkdir -p $RES/drawable-nodpi
           convert -size 432x432 xc:none \
             -font /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf \
             -pointsize 150 -fill white -gravity center -annotate +0+0 "KM" \
             $RES/drawable-nodpi/km_ic_foreground.png
 
-          # icones adaptativos (minSdk 26)
           mkdir -p $RES/mipmap-anydpi-v26
           for NAME in "$ICON" "$ROUND"; do
           cat > $RES/mipmap-anydpi-v26/${NAME}.xml <<'EOF'
@@ -81,7 +89,6 @@ jobs:
           EOF
           done
 
-          # logo do README (mesmo nome do ficheiro original)
           mkdir -p assets
           convert -size 512x512 xc:'#111111' \
             -font /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf \
@@ -100,17 +107,40 @@ jobs:
           git diff --cached --quiet || git commit -m "Renomear app para KM Music e novo logo KM"
           git push
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Aceitar licencas do Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Compilar APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
+
+      - name: Mostrar erro do build
+        if: failure()
+        run: |
+          {
+            echo '## Erro do build'
+            echo '```'
+            grep -n -A25 'What went wrong' build.log | head -60 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar log completo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
