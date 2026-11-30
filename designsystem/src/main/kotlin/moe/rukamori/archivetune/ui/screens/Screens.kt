@@ -19,10 +19,17 @@ sealed class Screens(
     val route: String,
 ) {
     object Home : Screens(
-        titleId = R.string.home,
+        titleId = R.string.tops,
         iconIdInactive = R.drawable.ic_home_outline,
         iconIdActive = R.drawable.ic_home,
         route = "home",
+    )
+
+    object Shorts : Screens(
+        titleId = R.string.shorts,
+        iconIdInactive = R.drawable.ic_shorts,
+        iconIdActive = R.drawable.ic_shorts,
+        route = "shorts",
     )
 
     object Search : Screens(
@@ -47,7 +54,7 @@ sealed class Screens(
     )
 
     companion object {
-        val MainScreens = listOf(Home, Search, Library)
-        val TvMainScreens = listOf(Home, Search, Library)
+        val MainScreens = listOf(Home, Shorts, Search, Library)
+        val TvMainScreens = listOf(Home, Shorts, Search, Library)
     }
 }
