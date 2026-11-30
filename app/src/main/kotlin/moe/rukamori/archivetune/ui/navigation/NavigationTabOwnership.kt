@@ -6,6 +6,7 @@ internal fun findTabForRoute(route: String?): Screens? {
     if (route == null) return null
     return when {
         route == Screens.Home.route -> Screens.Home
+        route == Screens.Shorts.route -> Screens.Shorts
         route == Screens.Search.route -> Screens.Search
         route == Screens.Library.route -> Screens.Library
 
