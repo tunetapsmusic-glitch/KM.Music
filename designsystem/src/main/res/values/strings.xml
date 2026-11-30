@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name" translatable="false">KM Music</string>
     <string name="home">Home</string>
+    <string name="tops">Tops</string>
+    <string name="shorts">Shorts</string>
     <string name="songs">Songs</string>
     <string name="artists">Artists</string>
     <string name="albums">Albums</string>
