@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -233,6 +234,7 @@ internal fun CommunityPlaylistCard(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
+                            .focusable()
                             .combinedClickable(
                                 onClick = { onPlaySong(song, index) },
                                 onLongClick = { onSongMenu(song) },
@@ -280,6 +282,7 @@ private fun CommunityPlaylistCardHeader(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = CommunityCoverSize)
+            .focusable()
             .then(
                 Modifier.combinedClickable(
                     onClick = onOpen,
