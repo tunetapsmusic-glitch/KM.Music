@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/km_logo.png" width="240" height="240" alt="KM Music Icon" style="border-radius: 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);" />
-
-  <h1>KM Music</h1>
+<h1>KM Music</h1>
 
   <p>
     <strong>A hybrid music client for Android focused on usability, clean aesthetics, and audiophile-grade sound.</strong><br>
