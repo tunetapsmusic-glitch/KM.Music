@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/yuma_logo.png" width="240" height="240" alt="YumaPlayer Icon" style="border-radius: 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);" />
+<img src="assets/km_logo.png" width="240" height="240" alt="KM Music Icon" style="border-radius: 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);" />
 
-  <h1>YumaPlayer (Yuma)</h1>
+  <h1>KM Music</h1>
 
   <p>
     <strong>A hybrid music client for Android focused on usability, clean aesthetics, and audiophile-grade sound.</strong><br>
@@ -41,16 +41,16 @@
 
 ## 🌟 About the Project
 
-**YumaPlayer** is an independent, open-source Android music player that unites the libraries and recommendation features of two leading streaming services alongside standalone local playback in Hi-Res quality.
+**KM Music** is an independent, open-source Android music player that unites the libraries and recommendation features of two leading streaming services alongside standalone local playback in Hi-Res quality.
 
-The project evolved as a comprehensive rebuild of **ArchiveTune** (with foundations from **Metrolist** and **SimpMusic**), inspired by **PixelPlayer's** queue mechanics, **Meld's** Spotify integration pipeline, and **Stash's** FLAC architecture. On top of this base, YumaPlayer implements a modular 20-module architecture, a dedicated low-level audio DSP engine, the custom **YDS 2.1** design system, and hardware-accelerated fluid gesture physics.
+The project evolved as a comprehensive rebuild of **ArchiveTune** (with foundations from **Metrolist** and **SimpMusic**), inspired by **PixelPlayer's** queue mechanics, **Meld's** Spotify integration pipeline, and **Stash's** FLAC architecture. On top of this base, KM Music implements a modular 20-module architecture, a dedicated low-level audio DSP engine, the custom **YDS 2.1** design system, and hardware-accelerated fluid gesture physics.
 
 No subscriptions. No advertisements. Zero telemetry, crash reporters, or third-party trackers. All credentials live exclusively on your device, encrypted with AES-256-GCM via Google Tink, and the codebase is completely open under the GNU General Public License v3.0.
 
 ---
 
 <div align="center">
-  <img src="assets/yuma_readme.png" alt="Yuma" width="380" />
+  <img src="assets/yuma_readme.png" alt="KM Music" width="380" />
 </div>
 
 ---
@@ -191,7 +191,7 @@ https://github.com/user-attachments/assets/d363db0c-522b-4694-bd19-0dd9155ca240
 ### Building from Source
 ```bash
 git clone https://github.com/MuwMx/YumaPlayer.git
-cd YumaPlayer
+cd KM Music
 ./gradlew assembleRelease
 # Built APK will be located at: app/build/outputs/apk/release/
 ```
@@ -201,7 +201,7 @@ cd YumaPlayer
 
 ## 🏛️ Architecture & Tech Stack
 
-YumaPlayer is organized as a 20-module Clean Architecture project following Unidirectional Data Flow (UDF):
+KM Music is organized as a 20-module Clean Architecture project following Unidirectional Data Flow (UDF):
 
 - **UI & Presentation:** Jetpack Compose, YDS 2.1 design tokens, GPU-accelerated Haze overlays, fluid gesture physics.
 - **Audio Engine:** Media3 (ExoPlayer), `:core:audio-dsp` (Smart Automix, dual-deck continuous crossfader, DJ filter cascade).
@@ -218,7 +218,7 @@ YumaPlayer is organized as a 20-module Clean Architecture project following Unid
 
 ## 🌍 Globalization & Localization
 
-YumaPlayer is localized into multiple languages thanks to our community translators. The localization pipeline is continuously synchronized with the codebase via [Hosted Weblate](https://hosted.weblate.org/).
+KM Music is localized into multiple languages thanks to our community translators. The localization pipeline is continuously synchronized with the codebase via [Hosted Weblate](https://hosted.weblate.org/).
 
 <div align="center">
   <a href="https://hosted.weblate.org/engage/yumaplayer/">
@@ -232,7 +232,7 @@ YumaPlayer is localized into multiple languages thanks to our community translat
 
 ## ⚙️ Account Setup
 
-YumaPlayer is fully functional out of the box without signing in. Logging in is optional and only required to sync personal playlists, likes, and recommendations:
+KM Music is fully functional out of the box without signing in. Logging in is optional and only required to sync personal playlists, likes, and recommendations:
 
 ### 🎵 Connecting Spotify
 1. Open **Settings** → **Account** → **Spotify** → Tap **Log In**.
@@ -248,7 +248,7 @@ Two login methods are supported:
 
 ## ☕ Support the Project
 
-YumaPlayer is free, open source, and has no ads or subscriptions. If you enjoy using the player and wish to support ongoing development:
+KM Music is free, open source, and has no ads or subscriptions. If you enjoy using the player and wish to support ongoing development:
 
 - **Solana (SOL, USDT, USDC):**  
   `DT3ckdbNuiQMR1mrCpBXCMrhLB19GckVv3YfxsLLiF8z`
@@ -286,7 +286,7 @@ Contributions make open-source projects thrive! Whether you are fixing bugs, pro
 
 ## 🤝 Acknowledgments (Open-Source Credits)
 
-YumaPlayer is built on the shoulders of the open-source community:
+KM Music is built on the shoulders of the open-source community:
 
 - **[ArchiveTune](https://github.com/rukamori/ArchiveTune)** — for the solid playback foundations, rich settings base, and core architecture.
 - **[Meld](https://github.com/FrancescoGrazioso/Meld)** — for the conceptual breakthrough and implementation of the Spotify hybrid integration.
@@ -302,11 +302,11 @@ YumaPlayer is built on the shoulders of the open-source community:
 ## ⚖️ License & Legal Disclaimer
 
 ### License
-YumaPlayer is free software licensed under the **GNU General Public License v3.0 (GPLv3)**.  
+KM Music is free software licensed under the **GNU General Public License v3.0 (GPLv3)**.  
 You may freely copy, modify, and redistribute the source code provided you preserve copyright notices and distribute derivative works under the same GPL-3.0 license.
 
 ### Disclaimer
-YumaPlayer is an independent third-party client. It is **not affiliated with, endorsed by, or sponsored by Google LLC, YouTube Music, or Spotify AB**. The application is provided for personal use only as a tool for managing your own library.
+KM Music is an independent third-party client. It is **not affiliated with, endorsed by, or sponsored by Google LLC, YouTube Music, or Spotify AB**. The application is provided for personal use only as a tool for managing your own library.
 
 ---
 
