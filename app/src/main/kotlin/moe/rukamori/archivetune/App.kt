@@ -9,6 +9,7 @@ package moe.rukamori.archivetune
 import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import androidx.datastore.preferences.core.edit
 import coil3.ImageLoader
@@ -75,6 +76,13 @@ class App :
             val activityManager = getSystemService(ACTIVITY_SERVICE) as? ActivityManager
             activityManager?.runningAppProcesses?.firstOrNull { it.pid == pid }?.processName
         }
+
+    override fun attachBaseContext(base: Context) {
+        val configuration = Configuration(base.resources.configuration)
+        configuration.setLocale(Locale.ENGLISH)
+        Locale.setDefault(Locale.ENGLISH)
+        super.attachBaseContext(base.createConfigurationContext(configuration))
+    }
 
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate() {
