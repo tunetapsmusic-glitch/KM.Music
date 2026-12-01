@@ -57,6 +57,7 @@ import moe.rukamori.archivetune.ui.theme.ArchiveTuneTheme
 import moe.rukamori.archivetune.utils.SyncUtils
 import moe.rukamori.archivetune.utils.dataStore
 import moe.rukamori.archivetune.utils.isLowRamDevice
+import moe.rukamori.archivetune.utils.isTvDevice
 import moe.rukamori.archivetune.utils.rememberEnumPreference
 import moe.rukamori.archivetune.utils.rememberPreference
 
@@ -93,6 +94,7 @@ fun YumaApp(
         derivedStateOf { playerExpansionFractionProvider() < 0.7f }
     }
 
+    val isTvDevice = remember(activity) { activity.applicationContext.isTvDevice() }
     val updateChannel by rememberEnumPreference(UpdateChannelKey, defaultValue = defaultUpdateChannel)
 
     val bottomSheetPageState = remember { BottomSheetPageState() }
@@ -114,7 +116,7 @@ fun YumaApp(
         rememberAppSplashState(
             activity = activity,
             isReady = isReady,
-            disableAnimations = disableAnimations,
+            disableAnimations = disableAnimations || isTvDevice,
             onReadyChange = onReadyChange,
         )
     val homeBackgroundStyle by
@@ -153,11 +155,11 @@ fun YumaApp(
     val legacyUseSystemFont by rememberPreference(UseSystemFontKey, defaultValue = false)
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme =
-        remember(darkTheme, isSystemInDarkTheme) {
-            if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
+        remember(darkTheme, isSystemInDarkTheme, isTvDevice) {
+            isTvDevice || if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
         }
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-    val pureBlack = pureBlackEnabled && useDarkTheme
+    val pureBlack = isTvDevice || (pureBlackEnabled && useDarkTheme)
 
     val dynamicThemeColorState =
         rememberDynamicThemeColor(
@@ -198,7 +200,7 @@ fun YumaApp(
             return@ArchiveTuneTheme
         }
 
-        if (isOnboardingCompleted == false || activity.intent.getBooleanExtra("force_onboarding", false)) {
+        if (!isTvDevice && (isOnboardingCompleted == false || activity.intent.getBooleanExtra("force_onboarding", false))) {
             OnboardingRoute(viewModel = onboardingViewModel)
             return@ArchiveTuneTheme
         }
@@ -220,7 +222,7 @@ fun YumaApp(
             onExpansionFraction = { playerExpansionFractionProvider = it },
             disableAnimations = disableAnimations,
             marqueeEnabled = marqueeEnabled,
-            splashEnabled = splashState.splashEnabled,
+            splashEnabled = splashState.splashEnabled && !isTvDevice,
             useDarkTheme = useDarkTheme,
             pureBlack = pureBlack,
             homeBackgroundStyle = effectiveHomeBackgroundStyle,
