@@ -115,7 +115,8 @@ fun rememberScaffoldAppState(
     val topInset = with(density) { windowsInsets.getTop(density).toDp() }
     val bottomInset = with(density) { windowsInsets.getBottom(density).toDp() }
     val isTvDevice = remember { activity.applicationContext.isTvDevice() }
-    val useRail = isTvDevice || currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    // Android TV uses the horizontal navigation layout, not a left navigation rail.
+    val useRail = !isTvDevice && currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
     val updateViewModel: UpdateViewModel = hiltViewModel()
     LaunchedEffect(updateChannel) {
