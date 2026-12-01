@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -142,7 +141,6 @@ fun NavigationHost(
                                 Modifier
                                     .focusRequester(contentAreaFocusRequester)
                                     .focusGroup()
-                                    .focusable()
                             } else {
                                 Modifier
                             },
