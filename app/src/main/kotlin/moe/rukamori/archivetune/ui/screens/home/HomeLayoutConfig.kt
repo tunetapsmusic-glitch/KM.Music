@@ -10,11 +10,20 @@ object HomeLayoutConfig {
 
     fun cardWidth(availableWidth: Dp): Dp {
         val usableWidth = availableWidth - (shelfHorizontalPadding * 2)
-        return (usableWidth / 2.35f).coerceIn(132.dp, 160.dp)
+        return when {
+            availableWidth >= 1400.dp -> 240.dp
+            availableWidth >= 1000.dp -> 210.dp
+            availableWidth >= 700.dp -> 180.dp
+            else -> (usableWidth / 2.35f).coerceIn(132.dp, 160.dp)
+        }
     }
 
     fun artistSize(availableWidth: Dp): Dp =
-        (cardWidth(availableWidth) * 0.90f).coerceIn(122.dp, 146.dp)
+        when {
+            availableWidth >= 1000.dp -> 190.dp
+            availableWidth >= 700.dp -> 165.dp
+            else -> (cardWidth(availableWidth) * 0.90f).coerceIn(122.dp, 146.dp)
+        }
 
     fun quickPicksHeroHeight(availableWidth: Dp): Dp = when {
         availableWidth >= 840.dp -> 370.dp
